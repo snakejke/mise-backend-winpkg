@@ -1,0 +1,29 @@
+{:paths ["src" "resources"]
+ :tasks
+ {:requires ([clojure.test :as t])
+
+  lint {:doc      "Strict clj-kondo over src/ and test/ (fail-level: warning)"
+        :task     (shell "clj-kondo --lint src test --fail-level warning")}
+
+  fmt {:doc       "cljfmt formatting check (src/, test/)"
+       :task      (shell "cljfmt check src test")}
+
+  fmt-fix {:doc   "Format code: cljfmt fix src test"
+           :task  (shell "cljfmt fix src test")}
+
+  test {:doc        "Unit tests winpkg.* (zip-range, store, winget, tls, msi, vs-manifest, core)"
+        :extra-paths ["test"]
+        :task       (let [nss '[winpkg.zip-range-test
+                                winpkg.store-test
+                                winpkg.winget-test
+                                winpkg.tls-test
+                                winpkg.msi-test
+                                winpkg.vs-manifest-test
+                                winpkg.core-test]]
+                      (doseq [ns-sym nss] (require ns-sym))
+                      (let [{:keys [fail error]} (apply t/run-tests nss)]
+                        (when (pos? (+ fail error))
+                          (System/exit 1))))}
+
+  check {:doc     "Agent gate: lint + fmt + test"
+         :depends [lint fmt test]}}}

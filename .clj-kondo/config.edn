@@ -1,0 +1,71 @@
+;; Strict clj-kondo for mise-backend-winpkg (fail-level: warning in the lint task).
+;; Based on the pi-harness Iron Pack config, adapted for winpkg.*.
+{:linters
+ {:unused-namespace        {:level :warning}
+  :unused-referred-var     {:level :warning}
+  :unused-binding          {:level :warning}
+  :unused-private-var      {:level :warning}
+  :redefined-var           {:level :warning}
+  :redundant-declare       {:level :warning}
+  :redundant-let           {:level :warning}
+  :redundant-do            {:level :warning}
+  :redundant-fn-wrapper    {:level :warning}
+  ;; Iron Pack portable strict linters promoted to :error
+  :misplaced-docstring     {:level :error}
+  :missing-else-branch     {:level :error}
+  :redundant-nested-call   {:level :error}
+  :single-logical-operand  {:level :error}
+  :unreachable-code        {:level :error}
+  :duplicate-map-key-in-assoc {:level :error}
+  :conflicting-alias       {:level :error}
+  :shadowed-var            {:level :warning}
+  :namespace-name-mismatch {:level :error}
+  :java-static-field-call  {:level :error}
+  :unresolved-symbol       {:level :error}
+  :unresolved-var          {:level :error}
+  :consistent-alias
+  {:level :warning
+   :aliases {clojure.string       str
+             clojure.java.io      io
+             clojure.data.xml     xml
+             babashka.fs          fs
+             babashka.http-client http
+             cheshire.core        json
+             clj-yaml.core        yaml}}
+  :discouraged-namespace
+  {clojure.java.shell
+   {:level :error
+    :message "use babashka.tasks/shell or babashka.process/process* instead of clojure.java.shell"}}
+  :discouraged-var
+  {clojure.core/read-string
+   {:level :error
+    :message "unsafe reader: use clojure.edn/read-string"}
+   clojure.core/eval
+   {:level :error
+    :message "eval is forbidden"}
+   clojure.core/load-string
+   {:level :error
+    :message "load-string is forbidden"}
+   clojure.core/ex-info
+   {:level :warning
+    :message "user-facing CLI errors should go through fail! (bb JVM printer mangles non-ASCII)"}
+   babashka.process/shell
+   {:level :error
+    :message "p/shell sets :shutdown destroy-tree and on Windows kills foreign orphan processes on PID reuse — use p/process* with :shutdown nil"}
+   babashka.process/destroy-tree
+   {:level :error
+    :message "p/destroy-tree on a dead PID kills foreign orphan processes on Windows — forbidden!"}}}
+ :config-in-ns
+ {;; Library namespaces throw ex-info to the caller (winpkg.core prints it and exits 1).
+  winpkg.core             {:linters {:discouraged-var {clojure.core/ex-info {:level :off}}}}
+  winpkg.zip-range        {:linters {:discouraged-var {clojure.core/ex-info {:level :off}}}}
+  winpkg.providers.store  {:linters {:discouraged-var {clojure.core/ex-info {:level :off}}}}
+  winpkg.providers.winget {:linters {:discouraged-var {clojure.core/ex-info {:level :off}}}}
+  winpkg.msi              {:linters {:discouraged-var {clojure.core/ex-info {:level :off}}}}
+  winpkg.vs-manifest      {:linters {:discouraged-var {clojure.core/ex-info {:level :off}}}}
+  winpkg.providers.sdk    {:linters {:discouraged-var {clojure.core/ex-info {:level :off}}}}
+  winpkg.providers.msvc   {:linters {:discouraged-var {clojure.core/ex-info {:level :off}}}}
+  ;; Tests throw ex-info intentionally (fixtures/exceptions are assertion subjects).
+  winpkg.zip-range-test   {:linters {:discouraged-var {clojure.core/ex-info {:level :off}}}}
+  winpkg.store-test       {:linters {:discouraged-var {clojure.core/ex-info {:level :off}}}}
+  winpkg.winget-test      {:linters {:discouraged-var {clojure.core/ex-info {:level :off}}}}}}

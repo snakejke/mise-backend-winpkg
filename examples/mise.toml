@@ -1,0 +1,32 @@
+[plugins]
+"vfox-backend:winpkg" = "https://github.com/snakejke/mise-backend-winpkg#<40-char-commit-sha>"
+
+[tools]
+# Plugin engine bootstrap + standard Mise backends
+babashka = "latest"
+zig = "0.17.1"
+dotnet = "latest"
+gsudo = "2.6.1"
+
+# Single exe directly over http:
+"http:perfview" = { version = "4.0.2", url = "https://github.com/microsoft/perfview/releases/download/v4.0.2/PerfView.exe", format = "raw", bin = "PerfView.exe", checksum = "sha256:b89cdc4e2f23db0d893824b4a75e095e5fa623b9a8bdd56d15380fdfa0d7709c" }
+
+# LLVM utilities (llvm-symbolizer, llvm-pdbutil, llvm-addr2line) — without the heavy 862 MB tar.xz
+"conda:llvm-tools" = "latest"
+
+# --- winpkg multi-provider backend (no winget, no Store client) ---
+
+# 1. WPA + wpaexporter from the MS Store (FE3 + HTTP Range)
+"winpkg:store/9N0W1B2BXGNZ" = { version = "latest", check_exe = "wpaexporter.exe" }
+
+# 2. WinDbg + cdb/kd from winget-pkgs (pinned version + HTTP Range)
+"winpkg:winget/Microsoft.WinDbg" = { version = "1.2612.1001.0", bin_dirs = ".,amd64", check_exe = "amd64/cdb.exe" }
+
+# 3. SDK tools from the VS channel manifest (msi + msiexec /a, no admin)
+# dbh/symchk/umdh/gflags — Debuggers MSI via winsdksetup /layout (not in vsman)
+"winpkg:sdk/debuggers" = { version = "latest", check_exe = "Windows Kits/10/Debuggers/x64/umdh.exe" }
+# xperf/wpr/wpaexporter — directly from vsman (DesktopEditions + OnecoreUAP MSI pair)
+"winpkg:sdk/wpt" = { version = "latest", check_exe = "Windows Kits/10/Windows Performance Toolkit/xperf.exe" }
+
+# 4. Portable MSVC + Windows SDK (VSIX + MSI, PATH/INCLUDE/LIB/VCToolsInstallDir in mise-env.json)
+"winpkg:msvc/buildtools" = { version = "latest", check_exe = "VC/Tools/MSVC/*/bin/Hostx64/x64/cl.exe" }
